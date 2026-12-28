@@ -1,0 +1,14 @@
+name = "FifteenSquares"
+defaultTargets = ["FifteenSquares"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf" # tag v4.37.1
+
+[[lean_lib]]
+name = "FifteenSquares"
