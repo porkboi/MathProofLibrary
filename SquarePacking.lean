@@ -1,0 +1,3 @@
+import SquarePacking.Defs
+import SquarePacking.FifteenSquares.Basic
+import SquarePacking.TwelveSquares.Basic

@@ -1,3 +1,4 @@
+import SquarePacking.Defs
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Card
@@ -13,24 +14,12 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
 import Mathlib.Topology.Order.OrderClosed
 
+/-! # 15 unit squares need a container of side at least 4 -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-
-noncomputable def unitSquare (c : ℝ × ℝ) (θ : ℝ) : Set (ℝ × ℝ) :=
-  (fun p : ℝ × ℝ =>
-    (c.1 + (p.1 * Real.cos θ - p.2 * Real.sin θ),
-     c.2 + (p.1 * Real.sin θ + p.2 * Real.cos θ))) ''
-    (Set.Icc (-(1 / 2) : ℝ) (1 / 2) ×ˢ Set.Icc (-(1 / 2) : ℝ) (1 / 2))
-
-def container (t : ℝ) : Set (ℝ × ℝ) :=
-  Set.Icc (0 : ℝ) t ×ˢ Set.Icc (0 : ℝ) t
-
-def IsUnitSquarePacking (n : ℕ) (t : ℝ) (c : Fin n → ℝ × ℝ) (θ : Fin n → ℝ) : Prop :=
-  (∀ i, unitSquare (c i) (θ i) ⊆ container t) ∧
-    ∀ i j, i ≠ j →
-      Disjoint (interior (unitSquare (c i) (θ i))) (interior (unitSquare (c j) (θ j)))
-
+namespace SquarePacking.Fifteen
 
 theorem sq_corner (c s u v : ℝ) (hc : 0 ≤ c) (hs : 0 ≤ s) (h1 : c^2+s^2=1) (hu : 0 ≤ u) (hv : 0 ≤ v) (hu' : u ≤ 1-(c+s)/2) (hv' : v ≤ 1-(c+s)/2) : |u*c+v*s| ≤ 1/2 ∧ |v*c-u*s| ≤ 1/2 := by
   have e1 := mul_le_mul_of_nonneg_right hu' hc
@@ -508,3 +497,5 @@ theorem fifteen_squares_lower_bound (t : ℝ) (c : Fin 15 → ℝ × ℝ) (θ : 
   have h2 := hf j
   rw [← he] at h2
   exact Set.disjoint_left.1 (hdis i j hij) (hf i) h2
+
+end SquarePacking.Fifteen
