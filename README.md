@@ -3,10 +3,10 @@
 A Lean 4 library. `s(n)` is the side of the smallest square that holds `n` unit squares, each at any position and
 rotation, with pairwise disjoint interiors.
 
-| Result | Theorem | Status of `s(n)` |
-|---|---|---|
-| `s(15) ≥ 4` | `SquarePacking.Fifteen.fifteen_squares_lower_bound` | known: `s(15) = 4` |
-| `s(12) > 39/10` | `SquarePacking.Twelve.twelve_squares_gt_39_10` | open: conjectured `s(12) = 4` |
+| Result | Theorem | Status of `s(n)` | What's new |
+|---|---|---|---|
+| `s(15) ≥ 4` | `SquarePacking.Fifteen.fifteen_squares_lower_bound` | known: `s(15) = 4` | A Lean formalization; none existed before |
+| `s(12) > 39/10` | `SquarePacking.Twelve.twelve_squares_gt_39_10` | open: conjectured `s(12) = 4` | A self-contained proof; none existed before |
 
 Only lower bounds are formalized; no packing (upper bound) is constructed here.
 
