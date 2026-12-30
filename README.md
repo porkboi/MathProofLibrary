@@ -45,7 +45,7 @@ To use it from another project, add to its `lakefile.toml`, then `import SquareP
 ```toml
 [[require]]
 name = "SquarePacking"
-git = "https://github.com/porkboi/fifteen-squares-lean"
+git = "https://github.com/porkboi/MathProofLibrary"
 rev = "main"
 ```
 
