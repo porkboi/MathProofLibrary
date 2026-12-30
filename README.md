@@ -6,7 +6,8 @@ rotation, with pairwise disjoint interiors.
 | Result | Theorem | Status of `s(n)` | What's new |
 |---|---|---|---|
 | `s(15) ≥ 4` | `SquarePacking.Fifteen.fifteen_squares_lower_bound` | known: `s(15) = 4` | A Lean formalization; none existed before |
-| `s(12) > 39/10` | `SquarePacking.Twelve.twelve_squares_gt_39_10` | open: conjectured `s(12) = 4` | A self-contained proof; none existed before |
+| `s(12) > 39/10` | `SquarePacking.Twelve.twelve_squares_gt_39_10` | open: conjectured `s(12) = 4` | A self-contained proof of a bound weaker than published ones |
+| Point weights cannot prove `s(12) ≥ 4` | `SquarePacking.Twelve.point_cover_weight_ge_twelve` | limit on a proof method | A Lean proof at side 4; a stronger limit has been reported elsewhere |
 
 Only lower bounds are formalized; no packing (upper bound) is constructed here.
 
@@ -18,6 +19,11 @@ theorem fifteen_squares_lower_bound (t : ℝ) (c : Fin 15 → ℝ × ℝ) (θ : 
 
 theorem twelve_squares_gt_39_10 (t : ℝ) (c : Fin 12 → ℝ × ℝ) (θ : Fin 12 → ℝ)
     (h : IsUnitSquarePacking 12 t c θ) : 39/10 < t
+
+theorem point_cover_weight_ge_twelve {ι : Type} [Fintype ι] (P : ι → ℝ × ℝ) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (cov : ∀ (c : ℝ × ℝ) (θ : ℝ), unitSquare c θ ⊆ container 4 →
+      1 ≤ ∑ n, (unitSquare c θ).indicator (fun _ => w n) (P n)) :
+    12 ≤ ∑ n, w n
 ```
 
 `IsUnitSquarePacking n t c θ` says that the `n` closed unit squares with centres `c i` and rotation angles `θ i`
@@ -30,7 +36,7 @@ all lie in `[0, t] × [0, t]` and have pairwise disjoint interiors. Please read 
 SquarePacking.lean                  imports everything
 SquarePacking/Defs.lean             shared definitions
 SquarePacking/FifteenSquares/       s(15) ≥ 4
-SquarePacking/TwelveSquares/        s(12) > 39/10
+SquarePacking/TwelveSquares/        s(12) > 39/10, and the limit on point weights
 Axioms.lean                         prints the axioms each theorem uses
 ```
 
@@ -55,8 +61,18 @@ smaller square. The survey also credits an earlier proof to S. El Moumni (1999).
 unit square in the container collects at least 200, while the total is below 12 × 200. Coverage is checked over
 slabs of rotation angles by a tree search evaluated in the kernel (`decide +kernel`). It was produced with an
 AI-assisted harness (Claude) and reads like generated code. Internally it describes squares by a corner;
-`unitSquare_eq_cornerSquare` translates to the shared definitions. We have not checked whether 39/10 improves on
-the published lower bounds for `s(12)`. It does not prove `s(12) = 4`.
+`unitSquare_eq_cornerSquare` translates to the shared definitions. It does not improve on published lower bounds:
+[The Squares Project](https://squaremath.org/cases/12.html) records computer-assisted bounds up to 3.9716, and a Lean
+proof of 15680/3951 that it has not built itself. It does not prove `s(12) = 4`.
+
+**Limit on point weights.** For any finite set of points there are twelve unit squares in the 4 × 4 square, four
+slightly tilted, with no point in two of them (`points_not_shared`). They may overlap elsewhere, so they are not a
+packing. It follows that weights giving every unit square at least 1 total at least 12
+(`point_cover_weight_ge_twelve`), so the argument used for 15 squares cannot reach 4 for 12. This says nothing about
+other methods, or about whether `s(12) = 4`. A
+[README in jlevy/squares](https://github.com/jlevy/squares/blob/main/packing/resources/web/squarepacker-s12-lower-bound-2026-10-02/s12-lower-bound/README.md)
+credits Daniel with a stronger statement, that no such weights exist at any side of 3.99 or more. The Lean proof here
+was produced with the same AI-assisted harness.
 
 ## Building
 

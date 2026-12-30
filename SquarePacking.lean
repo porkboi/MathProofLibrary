@@ -1,3 +1,4 @@
 import SquarePacking.Defs
 import SquarePacking.FifteenSquares.Basic
 import SquarePacking.TwelveSquares.Basic
+import SquarePacking.TwelveSquares.PointCover
