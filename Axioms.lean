@@ -7,3 +7,4 @@ import Ramsey
 #print axioms SquarePacking.Twelve.points_not_shared
 #print axioms SquarePacking.Twelve.point_cover_weight_ge_twelve
 #print axioms Ramsey.paley99_not_induced
+#print axioms Ramsey.paley99_any_two

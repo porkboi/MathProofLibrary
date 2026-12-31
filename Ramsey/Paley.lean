@@ -4,7 +4,8 @@ import Mathlib
 # Partial results on R(6,6) > 102
 
 `paley99_not_induced`: a graph on 102 vertices with no 6-clique and no independent 6-set cannot contain
-Paley(101) with the vertices 0 and 1 removed as an induced subgraph. This does not decide whether such a graph exists.
+Paley(101) with the vertices 0 and 1 removed as an induced subgraph.
+`paley99_any_two` extends this to any two removed vertices. This does not decide whether such a graph exists.
 
 The adjacency `(a - b) ^ 50 = 1` in `Fin 101` says that `a - b` is a nonzero square mod 101.
 -/
@@ -611,5 +612,72 @@ theorem paley99_not_induced (G : SimpleGraph (Fin 102)) (f : Fin 101 → Fin 102
     beta_reduce
     rw [e]
     exact h
+
+/-- `paley99_not_induced` for any two deleted vertices: the map `x ↦ u + (v - u) * x` sends 0, 1 to `u`, `v`
+and either preserves adjacency in the Paley graph or complements it. -/
+theorem paley99_any_two (u v : Fin 101) (huv : u ≠ v) (G : SimpleGraph (Fin 102)) (f : Fin 101 → Fin 102)
+    (hf : ∀ a b : Fin 101, a ≠ u → a ≠ v → b ≠ u → b ≠ v → f a = f b → a = b)
+    (hG : ∀ a b : Fin 101, a ≠ u → a ≠ v → b ≠ u → b ≠ v → (G.Adj (f a) (f b) ↔ (a - b) ^ 50 = 1)) :
+    ¬ (G.CliqueFree 6 ∧ G.IndepSetFree 6) := by
+  rintro ⟨h1, h2⟩
+  have lin : ∀ u d a b : Fin 101, (u + d * a) - (u + d * b) = d * (a - b) :=
+    (fun u d a b => (add_sub_add_left_eq_sub _ _ _).trans (mul_sub d a b).symm : ∀ u d a b : ZMod 101, (u + d * a) - (u + d * b) = d * (a - b))
+  have k0 : ∀ u d : Fin 101, u + d * 0 = u :=
+    (fun u d => (congrArg (u + ·) (mul_zero d)).trans (add_zero u) : ∀ u d : ZMod 101, u + d * 0 = u)
+  have k1 : ∀ u v : Fin 101, u + (v - u) * 1 = v :=
+    (fun u v => (congrArg (u + ·) (mul_one (v - u))).trans (add_sub_cancel u v) : ∀ u v : ZMod 101, u + (v - u) * 1 = v)
+  have mp : ∀ d c : Fin 101, (d * c) ^ 50 = d ^ 50 * c ^ 50 :=
+    (fun d c => mul_pow d c 50 : ∀ d c : ZMod 101, (d * c) ^ 50 = d ^ 50 * c ^ 50)
+  have om : ∀ a : Fin 101, 1 * a = a := by decide +kernel
+  have pm : ∀ d : Fin 101, d ≠ 0 → d ^ 50 = 1 ∨ d ^ 50 = 100 := by decide +kernel
+  have z50 : (0 : Fin 101) ^ 50 = 0 := by decide +kernel
+  have sq : ∀ d c : Fin 101, d ^ 50 = 1 → ((d * c) ^ 50 = 1 ↔ c ^ 50 = 1) := by
+    intro d c h
+    rw [mp, h, om]
+  have ns : ∀ d c : Fin 101, d ≠ 0 → d ^ 50 ≠ 1 → c ≠ 0 → ((d * c) ^ 50 = 1 ↔ ¬ c ^ 50 = 1) := by
+    intro d c hd h hc
+    rw [mp, (pm d hd).resolve_left h]
+    rcases pm c hc with e | e <;> rw [e] <;> decide +kernel
+  have can : ∀ d c : Fin 101, d ≠ 0 → d * c = 0 → c = 0 := by
+    intro d c hd h
+    by_contra hc
+    have k := mp d c
+    rw [h, z50] at k
+    rcases pm d hd with e | e <;> rcases pm c hc with e' | e' <;> rw [e, e'] at k <;>
+      exact absurd k (by decide +kernel)
+  have sub0 : ∀ a b : Fin 101, a - b = 0 → a = b := fun a b h => sub_eq_zero.1 h
+  have self0 : ∀ a : Fin 101, a - a = 0 := fun a => sub_self a
+  have hd : v - u ≠ 0 := fun h => huv (sub0 _ _ h).symm
+  have inj : ∀ a b : Fin 101, u + (v - u) * a = u + (v - u) * b → a = b := by
+    intro a b h
+    apply sub0
+    apply can _ _ hd
+    rw [← lin u, h, self0]
+  have nu : ∀ a : Fin 101, a ≠ 0 → u + (v - u) * a ≠ u := fun a h e =>
+    h (inj a 0 (e.trans (k0 u (v - u)).symm))
+  have nv : ∀ a : Fin 101, a ≠ 1 → u + (v - u) * a ≠ v := fun a h e =>
+    h (inj a 1 (e.trans (k1 u v).symm))
+  have gi : ∀ a b : Fin 101, a ≠ 0 → a ≠ 1 → b ≠ 0 → b ≠ 1 →
+      f (u + (v - u) * a) = f (u + (v - u) * b) → a = b := fun a b a0 a1 b0 b1 h =>
+    inj _ _ (hf _ _ (nu a a0) (nv a a1) (nu b b0) (nv b b1) h)
+  have gG : ∀ a b : Fin 101, a ≠ 0 → a ≠ 1 → b ≠ 0 → b ≠ 1 →
+      (G.Adj (f (u + (v - u) * a)) (f (u + (v - u) * b)) ↔ ((v - u) * (a - b)) ^ 50 = 1) := by
+    intro a b a0 a1 b0 b1
+    rw [hG _ _ (nu a a0) (nv a a1) (nu b b0) (nv b b1), lin]
+  by_cases hs : (v - u) ^ 50 = 1
+  · exact paley99_not_induced G (fun a => f (u + (v - u) * a)) gi
+      (fun a b a0 a1 b0 b1 => (gG a b a0 a1 b0 b1).trans (sq _ _ hs)) ⟨h1, h2⟩
+  · refine paley99_not_induced Gᶜ (fun a => f (u + (v - u) * a)) gi ?_
+      ⟨(SimpleGraph.cliqueFree_compl G).2 h2, ?_⟩
+    · intro a b a0 a1 b0 b1
+      rw [SimpleGraph.compl_adj, gG a b a0 a1 b0 b1]
+      by_cases hab : a = b
+      · subst hab
+        rw [self0]
+        exact ⟨fun h => absurd rfl h.1, fun h => absurd h (by decide +kernel)⟩
+      · rw [ns _ _ hd hs (fun h => hab (sub0 _ _ h)), not_not]
+        exact ⟨fun h => h.2, fun h => ⟨fun e => hab (gi a b a0 a1 b0 b1 e), h⟩⟩
+    · rw [← SimpleGraph.cliqueFree_compl, compl_compl]
+      exact h1
 
 end Ramsey

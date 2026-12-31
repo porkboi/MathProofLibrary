@@ -52,7 +52,20 @@ The Paley graph on 101 vertices joins `a` and `b` when `a - b` is a nonzero squa
 cannot contain that graph, with vertices 0 and 1 removed, as an induced subgraph.
 
 This rules out one way of building such a graph. It does not decide whether one exists, so it does not settle whether
-R(6,6) > 102. I have not checked whether the result is already known.
+R(6,6) > 102.
+
+`Ramsey.paley99_any_two` is the same statement with any two distinct vertices `u`, `v` removed instead of 0 and 1:
+
+```lean
+theorem Ramsey.paley99_any_two (u v : Fin 101) (huv : u ≠ v) (G : SimpleGraph (Fin 102)) (f : Fin 101 → Fin 102)
+    (hf : ∀ a b : Fin 101, a ≠ u → a ≠ v → b ≠ u → b ≠ v → f a = f b → a = b)
+    (hG : ∀ a b : Fin 101, a ≠ u → a ≠ v → b ≠ u → b ≠ v → (G.Adj (f a) (f b) ↔ (a - b) ^ 50 = 1)) :
+    ¬ (G.CliqueFree 6 ∧ G.IndepSetFree 6)
+```
+
+It follows from the first by the symmetries of the Paley graph (an affine change of variable, with a complement when
+`v - u` is not a square), so it adds convenience more than new mathematics. A web search found no published statement
+of either; that search was brief.
 
 The same file has the weaker exclusions it builds on (`paley101_not_induced`, `paley100_not_induced`). The proof was
 produced with the same AI-assisted harness, reads like generated code, and evaluates its certificates in the kernel.
