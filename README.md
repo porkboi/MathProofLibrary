@@ -1,6 +1,14 @@
-# SquarePacking: lower bounds for packing unit squares in a square
+# MathProofLibrary
 
-A Lean 4 library. `s(n)` is the side of the smallest square that holds `n` unit squares, each at any position and
+A Lean 4 library with two parts:
+
+- [`SquarePacking`](#squarepacking-lower-bounds-for-packing-unit-squares-in-a-square): lower bounds for packing unit
+  squares in a square.
+- [`Ramsey`](#ramsey-a-partial-result-on-r66--102): a partial result on the Ramsey number R(6,6).
+
+## SquarePacking: lower bounds for packing unit squares in a square
+
+`s(n)` is the side of the smallest square that holds `n` unit squares, each at any position and
 rotation, with pairwise disjoint interiors.
 
 | Result | Theorem | Status of `s(n)` | What's new |
@@ -11,7 +19,7 @@ rotation, with pairwise disjoint interiors.
 
 Only lower bounds are formalized; no packing (upper bound) is constructed here.
 
-## Theorems
+### Theorems
 
 ```lean
 theorem fifteen_squares_lower_bound (t : ℝ) (c : Fin 15 → ℝ × ℝ) (θ : Fin 15 → ℝ)
@@ -30,6 +38,28 @@ theorem point_cover_weight_ge_twelve {ι : Type} [Fintype ι] (P : ι → ℝ ×
 all lie in `[0, t] × [0, t]` and have pairwise disjoint interiors. Please read the definitions in
 [`SquarePacking/Defs.lean`](SquarePacking/Defs.lean), since they determine what the theorems mean.
 
+## Ramsey: a partial result on R(6,6) > 102
+
+```lean
+theorem Ramsey.paley99_not_induced (G : SimpleGraph (Fin 102)) (f : Fin 101 → Fin 102)
+    (hf : ∀ a b : Fin 101, a ≠ 0 → a ≠ 1 → b ≠ 0 → b ≠ 1 → f a = f b → a = b)
+    (hG : ∀ a b : Fin 101, a ≠ 0 → a ≠ 1 → b ≠ 0 → b ≠ 1 → (G.Adj (f a) (f b) ↔ (a - b) ^ 50 = 1)) :
+    ¬ (G.CliqueFree 6 ∧ G.IndepSetFree 6)
+```
+
+The Paley graph on 101 vertices joins `a` and `b` when `a - b` is a nonzero square mod 101, which is what
+`(a - b) ^ 50 = 1` says in `Fin 101`. The theorem: a graph on 102 vertices with no 6-clique and no independent 6-set
+cannot contain that graph, with vertices 0 and 1 removed, as an induced subgraph.
+
+This rules out one way of building such a graph. It does not decide whether one exists, so it does not settle whether
+R(6,6) > 102. I have not checked whether the result is already known.
+
+The same file has the weaker exclusions it builds on (`paley101_not_induced`, `paley100_not_induced`). The proof was
+produced with the same AI-assisted harness, reads like generated code, and evaluates its certificates in the kernel.
+It was compiled with Lean `lean-4.37.1` on [AXLE](https://axle.axiommath.ai/), where
+`#print axioms` reports `propext`, `Classical.choice` and `Quot.sound`. It has not been built locally with `lake` or
+replayed with `leanchecker`.
+
 ## Layout
 
 ```
@@ -37,10 +67,12 @@ SquarePacking.lean                  imports everything
 SquarePacking/Defs.lean             shared definitions
 SquarePacking/FifteenSquares/       s(15) ≥ 4
 SquarePacking/TwelveSquares/        s(12) > 39/10, and the limit on point weights
+Ramsey.lean                         imports Ramsey/
+Ramsey/Paley.lean                   excludes a family of 102-vertex graphs
 Axioms.lean                         prints the axioms each theorem uses
 ```
 
-To use it from another project, add to its `lakefile.toml`, then `import SquarePacking`:
+To use either part from another project, add to its `lakefile.toml`, then `import SquarePacking` or `import Ramsey`:
 
 ```toml
 [[require]]
@@ -49,7 +81,7 @@ git = "https://github.com/porkboi/MathProofLibrary"
 rev = "main"
 ```
 
-## The proofs
+## The square packing proofs
 
 **15 squares.** An unavoidable set of 14 points, the same points as in Theorem 4 (Figure 26) of Erich Friedman's
 survey [*Packing Unit Squares in Squares*](https://www.combinatorics.org/ds7) (Electronic Journal of Combinatorics,
